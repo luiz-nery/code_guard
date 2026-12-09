@@ -3,10 +3,19 @@ import '../model/line.dart';
 import '../model/rule.dart';
 import '../model/severity.dart';
 
+typedef RuleErrorCallback = void Function(
+  Rule rule,
+  Line line,
+  Object error,
+  StackTrace stackTrace,
+);
+
 class RuleEngine {
-  RuleEngine(List<Rule> rules) : _rules = List<Rule>.unmodifiable(rules);
+  RuleEngine(List<Rule> rules, {required this.onRuleError})
+    : _rules = List<Rule>.unmodifiable(rules);
 
   final List<Rule> _rules;
+  final RuleErrorCallback onRuleError;
 
   List<Finding> analyze(List<Line> lines) {
     if (_rules.isEmpty || lines.isEmpty) {
@@ -16,7 +25,11 @@ class RuleEngine {
     final findings = <Finding>[];
     for (final line in lines) {
       for (final rule in _rules) {
-        findings.addAll(rule.analyze(line));
+        try {
+          findings.addAll(rule.analyze(line));
+        } on Object catch (error, stackTrace) {
+          onRuleError(rule, line, error, stackTrace);
+        }
       }
     }
 

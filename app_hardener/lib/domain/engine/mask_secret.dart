@@ -3,5 +3,5 @@ String maskSecret(String value) {
     return '****';
   }
 
-  return '${value.substring(0, 4)}****${value.substring(value.length - 4)}';
+  return '${value.substring(0, 2)}****${value.substring(value.length - 2)}';
 }
