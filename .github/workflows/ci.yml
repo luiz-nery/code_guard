@@ -22,17 +22,28 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            app_hardener/android/*.gradle*
+            app_hardener/android/gradle/wrapper/gradle-wrapper.properties
 
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.50.2
           cache: true
 
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze
+        run: flutter analyze --no-pub
+
       - name: Test
-        run: flutter test
+        run: flutter test --no-pub
 
       - name: Build
-        run: flutter build apk --debug
+        run: flutter build apk --debug --no-pub
