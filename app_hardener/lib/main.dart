@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'di/dependencies.dart';
 import 'view/screens/input_screen.dart';

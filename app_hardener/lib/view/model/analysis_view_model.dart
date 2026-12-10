@@ -11,11 +11,10 @@ import 'analysis_state.dart';
 
 class AnalysisViewModel extends ChangeNotifier {
   AnalysisViewModel({
-    required AnalyzePullRequest analyzePullRequest,
+    required this._analyzePullRequest,
     AnalyzeSnippet? analyzeSnippet,
     AnalyzeFiles? analyzeFiles,
-  }) : _analyzePullRequest = analyzePullRequest,
-       _analyzeSnippet = analyzeSnippet ?? AnalyzeSnippet(),
+  }) : _analyzeSnippet = analyzeSnippet ?? AnalyzeSnippet(),
        _analyzeFiles = analyzeFiles ?? AnalyzeFiles();
 
   final AnalyzePullRequest _analyzePullRequest;
@@ -36,7 +35,7 @@ class AnalysisViewModel extends ChangeNotifier {
       case PullRequestInput(:final ref):
         _state = const AnalysisLoading(stage: 'Buscando o PR no GitHub...');
         _notify();
-        final result = await _analyzePullRequest(
+        final result = await _analyzePullRequest.analyzeDetailed(
           ref,
           onProgress: (processed, total) {
             _state = AnalysisLoading(

@@ -8,9 +8,8 @@ import 'analyze_lines_in_batches.dart';
 class AnalyzeSnippet {
   AnalyzeSnippet({
     RuleEngine? engine,
-    AnalyzeLinesInBatches batchAnalyzer = const AnalyzeLinesInBatches(),
-  }) : _engine = engine ?? _defaultEngine(),
-       _batchAnalyzer = batchAnalyzer;
+    this._batchAnalyzer = const AnalyzeLinesInBatches(),
+  }) : _engine = engine ?? _defaultEngine();
 
   final RuleEngine _engine;
   final AnalyzeLinesInBatches _batchAnalyzer;

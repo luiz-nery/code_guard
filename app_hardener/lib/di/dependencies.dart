@@ -30,5 +30,5 @@ class Dependencies {
   final AnalyzeFiles? analyzeFiles;
 
   AnalyzePullRequest get pullRequestAnalyzer =>
-      analyzePullRequest ?? AnalyzePullRequest(repository: pullRequestRepository);
+      analyzePullRequest ?? AnalyzePullRequest(pullRequestRepository);
 }

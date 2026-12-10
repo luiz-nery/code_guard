@@ -1,4 +1,6 @@
+import 'finding.dart';
 import 'pull_request_result.dart';
+import 'rule.dart';
 
 class AnalysisResult {
   const AnalysisResult({

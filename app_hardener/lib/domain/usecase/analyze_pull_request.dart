@@ -2,14 +2,15 @@ import '../engine/rule_engine.dart';
 import '../engine/rules/r1_hardcoded_secret.dart';
 import '../model/analysis_result.dart';
 import '../model/pull_request_ref.dart';
+import '../model/pull_request_result.dart';
 import '../model/result.dart';
 import '../model/rule.dart';
 import '../repository/pull_request_repository.dart';
 import 'analyze_lines_in_batches.dart';
 
 class AnalyzePullRequest {
-  AnalyzePullRequest({
-    required this.repository,
+  AnalyzePullRequest(
+    this.repository, {
     RuleEngine? engine,
     this._batchAnalyzer = const AnalyzeLinesInBatches(),
   }) : _engine = engine ?? _defaultEngine();
@@ -23,7 +24,10 @@ class AnalyzePullRequest {
     GenericSecretAssignmentRule(),
   ], onRuleError: (rule, line, error, stackTrace) {});
 
-  Future<Result<AnalysisResult>> call(
+  Future<Result<PullRequestResult>> call(PullRequestRef ref) =>
+      repository.fetch(ref);
+
+  Future<Result<AnalysisResult>> analyzeDetailed(
     PullRequestRef ref, {
     AnalysisProgressCallback? onProgress,
   }) async {
