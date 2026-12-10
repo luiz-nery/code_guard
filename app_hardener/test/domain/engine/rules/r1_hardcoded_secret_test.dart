@@ -5,15 +5,10 @@ import 'package:app_hardener/domain/model/rule.dart';
 import 'package:app_hardener/domain/model/severity.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Official AWS documentation example. Never use a real key, even a revoked one.
 const _awsExampleKey = 'AKIAIOSFODNN7EXAMPLE';
 
-// The local check is 100 ms, as the issue asks. CI machines can be slower and
-// share CPU, so the test allows extra headroom to avoid flaky failures.
 const _reDosBudget = Duration(milliseconds: 500);
 
-/// Tokens are generated at runtime instead of written as literals so that
-/// GitHub secret scanning does not flag this file.
 String fakeBody(int length) {
   const alphabet =
       'aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1hJ'
@@ -183,6 +178,9 @@ void main() {
         'githubToken := "f3a9c1d7e5b2a8c4"',
         "'access_key' => 'f3a9c1d7e5b2a8c4',",
         "final accessKey = r'f3a9c1d7e5b2a8c4';",
+        'const apiKey = `f3a9c1d7e5b2a8c4`;',
+        'awsSecretAccessKey = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYzQ3kLm9P"',
+        'refreshToken = "f3a9c1d7e5b2a8c4"',
       ];
 
       for (final line in lines) {
@@ -209,7 +207,7 @@ void main() {
         'apiKey = "YOUR_API_KEY"',
         'token = "<token>"',
         'secret = "xxxxxxxxxxxx"',
-        'password = "changeme"',
+        'apiKey = "changeme_please"',
         'token = "changeme12345"',
         'apiKey = "example-api-key"',
         'apiKey = "************"',
@@ -226,6 +224,21 @@ void main() {
       final lines = <String>[
         'if (token == "f3a9c1d7e5b2a8c4") {',
         'secret = "this is a sentence"',
+      ];
+
+      for (final line in lines) {
+        expect(analyze(rule, line), isEmpty, reason: line);
+      }
+    });
+
+    test('ignores file paths and pagination tokens', () {
+      final lines = <String>[
+        'secret: "/path/to/secret/file.json"',
+        'secret = "./config/secrets.yaml"',
+        'token = "~/.config/token"',
+        'apiKey = "config/credentials.json"',
+        'nextPageToken: "CAoQAAAAAAAAAAAA"',
+        'next_page_token = "f3a9c1d7e5b2a8c4"',
       ];
 
       for (final line in lines) {
