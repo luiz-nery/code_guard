@@ -11,9 +11,8 @@ class AnalyzePullRequest {
   AnalyzePullRequest({
     required this.repository,
     RuleEngine? engine,
-    AnalyzeLinesInBatches batchAnalyzer = const AnalyzeLinesInBatches(),
-  }) : _engine = engine ?? _defaultEngine(),
-       _batchAnalyzer = batchAnalyzer;
+    this._batchAnalyzer = const AnalyzeLinesInBatches(),
+  }) : _engine = engine ?? _defaultEngine();
 
   final PullRequestRepository repository;
   final RuleEngine _engine;
@@ -28,7 +27,7 @@ class AnalyzePullRequest {
     PullRequestRef ref, {
     AnalysisProgressCallback? onProgress,
   }) async {
-    final fetched = await repository.fetchPullRequest(ref);
+    final fetched = await repository.fetch(ref);
     return switch (fetched) {
       Success(:final value) => Success(
         AnalysisResult(

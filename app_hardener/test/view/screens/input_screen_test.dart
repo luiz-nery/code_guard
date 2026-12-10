@@ -1,13 +1,18 @@
 import 'package:app_hardener/di/dependencies.dart';
 import 'package:app_hardener/domain/usecase/pick_uploaded_files.dart';
+import 'package:app_hardener/domain/model/pull_request_result.dart';
+import 'package:app_hardener/domain/model/result.dart';
+import 'package:app_hardener/domain/model/line.dart';
 import 'package:app_hardener/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../fakes/fake_uploaded_file_repository.dart';
+import '../../fakes/fake_pull_request_repository.dart';
 
 void main() {
   late FakeUploadedFileRepository repository;
+  late FakePullRequestRepository pullRequestRepository;
 
   Future<void> pumpApp(
     WidgetTester tester, {
@@ -17,10 +22,19 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     repository = FakeUploadedFileRepository();
+    pullRequestRepository = FakePullRequestRepository(
+      result: const Success(
+        PullRequestResult(
+          lines: <Line>[Line(file: 'lib/main.dart', number: 1, text: 'ok')],
+          unanalyzedFiles: [],
+        ),
+      ),
+    );
     await tester.pumpWidget(
       CodeGuardApp(
         dependencies: Dependencies(
           pickUploadedFiles: PickUploadedFiles(repository),
+          pullRequestRepository: pullRequestRepository,
         ),
       ),
     );
@@ -69,7 +83,10 @@ void main() {
     await tester.tap(find.text('Analisar'));
     await tester.pumpAndSettle();
 
-    expect(find.text('PR flutter/flutter#123'), findsOneWidget);
+    expect(
+      find.text('PR flutter/flutter#123, 1 linha adicionada'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('pasted snippet goes to the analysis with its lines', (

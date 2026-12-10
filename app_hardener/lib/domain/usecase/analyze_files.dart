@@ -2,16 +2,15 @@ import '../engine/rule_engine.dart';
 import '../engine/rules/r1_hardcoded_secret.dart';
 import '../model/analysis_result.dart';
 import '../model/line.dart';
+import '../model/pull_request_result.dart';
 import '../model/rule.dart';
-import '../model/unanalyzed_file.dart';
 import 'analyze_lines_in_batches.dart';
 
 class AnalyzeFiles {
   AnalyzeFiles({
     RuleEngine? engine,
-    AnalyzeLinesInBatches batchAnalyzer = const AnalyzeLinesInBatches(),
-  }) : _engine = engine ?? _defaultEngine(),
-       _batchAnalyzer = batchAnalyzer;
+    this._batchAnalyzer = const AnalyzeLinesInBatches(),
+  }) : _engine = engine ?? _defaultEngine();
 
   final RuleEngine _engine;
   final AnalyzeLinesInBatches _batchAnalyzer;
