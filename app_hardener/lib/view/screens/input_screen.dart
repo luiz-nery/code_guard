@@ -33,7 +33,7 @@ class _InputScreenState extends State<InputScreen> {
   void initState() {
     super.initState();
     _viewModel = InputViewModel(
-      uploadedFileRepository: widget.dependencies.uploadedFileRepository,
+      pickUploadedFiles: widget.dependencies.pickUploadedFiles,
       validatePullRequestLink: widget.dependencies.validatePullRequestLink,
       splitIntoLines: widget.dependencies.splitIntoLines,
     );

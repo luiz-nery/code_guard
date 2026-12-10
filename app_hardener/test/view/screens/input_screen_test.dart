@@ -1,4 +1,5 @@
 import 'package:app_hardener/di/dependencies.dart';
+import 'package:app_hardener/domain/usecase/pick_uploaded_files.dart';
 import 'package:app_hardener/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,7 +19,9 @@ void main() {
     repository = FakeUploadedFileRepository();
     await tester.pumpWidget(
       CodeGuardApp(
-        dependencies: Dependencies(uploadedFileRepository: repository),
+        dependencies: Dependencies(
+          pickUploadedFiles: PickUploadedFiles(repository),
+        ),
       ),
     );
   }

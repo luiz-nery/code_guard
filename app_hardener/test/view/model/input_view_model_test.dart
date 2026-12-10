@@ -4,6 +4,7 @@ import 'package:app_hardener/domain/model/analysis_input.dart';
 import 'package:app_hardener/domain/model/input_limits.dart';
 import 'package:app_hardener/domain/model/pull_request_ref.dart';
 import 'package:app_hardener/domain/model/uploaded_file.dart';
+import 'package:app_hardener/domain/usecase/pick_uploaded_files.dart';
 import 'package:app_hardener/view/model/input_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,7 +16,9 @@ void main() {
 
   setUp(() {
     repository = FakeUploadedFileRepository();
-    viewModel = InputViewModel(uploadedFileRepository: repository);
+    viewModel = InputViewModel(
+      pickUploadedFiles: PickUploadedFiles(repository),
+    );
   });
 
   group('link', () {

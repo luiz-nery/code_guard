@@ -9,7 +9,7 @@ import '../../domain/model/line.dart';
 import '../../domain/model/pull_request_ref.dart';
 import '../../domain/model/result.dart';
 import '../../domain/model/uploaded_file.dart';
-import '../../domain/repository/uploaded_file_repository.dart';
+import '../../domain/usecase/pick_uploaded_files.dart';
 import '../../domain/usecase/split_into_lines.dart';
 import '../../domain/usecase/validate_pull_request_link.dart';
 
@@ -17,17 +17,17 @@ enum InputMode { pullRequest, snippet, files }
 
 class InputViewModel extends ChangeNotifier {
   InputViewModel({
-    required UploadedFileRepository uploadedFileRepository,
+    required PickUploadedFiles pickUploadedFiles,
     ValidatePullRequestLink validatePullRequestLink =
         const ValidatePullRequestLink(),
     SplitIntoLines splitIntoLines = const SplitIntoLines(),
-  }) : _repository = uploadedFileRepository,
+  }) : _pickFiles = pickUploadedFiles,
        _validate = validatePullRequestLink,
        _split = splitIntoLines;
 
   static const String defaultSnippetFileName = 'trecho';
 
-  final UploadedFileRepository _repository;
+  final PickUploadedFiles _pickFiles;
   final ValidatePullRequestLink _validate;
   final SplitIntoLines _split;
 
@@ -109,7 +109,7 @@ class InputViewModel extends ChangeNotifier {
     _notify();
 
     try {
-      final picked = await _repository.pickFiles();
+      final picked = await _pickFiles();
       // Picking the same file again would duplicate its lines in FilesInput.
       final selected = {for (final file in _files) _identity(file)};
       _files = List.unmodifiable([
