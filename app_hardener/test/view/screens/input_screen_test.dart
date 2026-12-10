@@ -83,10 +83,9 @@ void main() {
     await tester.tap(find.text('Analisar'));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('PR flutter/flutter#123, 1 linha adicionada'),
-      findsOneWidget,
-    );
+    expect(find.text('PR flutter/flutter#123'), findsNWidgets(2));
+    expect(find.text('1 arquivo(s) analisado(s)'), findsOneWidget);
+    expect(find.text('0 arquivo(s) não analisado(s)'), findsOneWidget);
   });
 
   testWidgets('pasted snippet goes to the analysis with its lines', (

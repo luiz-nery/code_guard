@@ -7,6 +7,7 @@ class UnanalyzedFile {
   final String reason;
 
   String get file => filename;
+  String get name => filename;
 
   @override
   bool operator ==(Object other) =>
