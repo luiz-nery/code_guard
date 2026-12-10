@@ -127,6 +127,15 @@ void main() {
       expect(viewModel.files.map((file) => file.name), ['b.dart']);
     });
 
+    test('picking the same file again does not duplicate it', () async {
+      repository.next = [textFile('a.dart', 'x')];
+      await viewModel.pickFiles();
+      repository.next = [textFile('a.dart', 'x'), textFile('b.dart', 'y')];
+      await viewModel.pickFiles();
+
+      expect(viewModel.files.map((file) => file.name), ['a.dart', 'b.dart']);
+    });
+
     test('more than 20 files: warns and cannot analyze', () async {
       repository.next = [
         for (var i = 0; i <= InputLimits.maxFiles; i++)

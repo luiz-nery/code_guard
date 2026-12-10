@@ -7,7 +7,7 @@ class SplitIntoLines {
 
   List<Line> call({required String file, required String content}) {
     var text = content;
-    if (text.startsWith('﻿')) {
+    if (text.startsWith('\uFEFF')) {
       text = text.substring(1);
     }
     if (text.isEmpty) {

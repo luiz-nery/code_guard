@@ -7,16 +7,47 @@ class UploadedFileDecoder {
   const UploadedFileDecoder();
 
   static const Set<String> _binaryExtensions = {
-    // images
-    'png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', 'ico', 'tif', 'tiff', 'heic',
-    'svg',
-    // archives
-    'zip', 'gz', 'tgz', 'tar', 'rar', '7z', 'jar', 'war', 'apk', 'aab', 'ipa',
-    // executables and compiled code
-    'exe', 'dll', 'so', 'dylib', 'bin', 'class', 'o', 'a', 'wasm', 'msi',
+    'png',
+    'jpg',
+    'jpeg',
+    'gif',
+    'bmp',
+    'webp',
+    'ico',
+    'tif',
+    'tiff',
+    'heic',
+    'zip',
+    'gz',
+    'tgz',
+    'tar',
+    'rar',
+    '7z',
+    'jar',
+    'war',
+    'apk',
+    'aab',
+    'ipa',
+    'exe',
+    'dll',
+    'so',
+    'dylib',
+    'bin',
+    'class',
+    'o',
+    'a',
+    'wasm',
+    'msi',
     'dmg',
-    // documents, media and fonts
-    'pdf', 'mp3', 'mp4', 'mov', 'wav', 'ttf', 'otf', 'woff', 'woff2',
+    'pdf',
+    'mp3',
+    'mp4',
+    'mov',
+    'wav',
+    'ttf',
+    'otf',
+    'woff',
+    'woff2',
   };
 
   UploadedFile decode({required String name, required Uint8List bytes}) {

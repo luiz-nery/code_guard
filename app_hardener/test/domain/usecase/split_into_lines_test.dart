@@ -27,7 +27,7 @@ void main() {
   });
 
   test('strips a UTF-8 BOM', () {
-    expect(texts('﻿a'), ['a']);
+    expect(texts('\uFEFFa'), ['a']);
   });
 
   test('empty content has no lines', () {

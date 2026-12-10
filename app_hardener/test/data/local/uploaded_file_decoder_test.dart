@@ -24,6 +24,10 @@ void main() {
     expect(decode('Dockerfile', utf8.encode('FROM dart')), isA<AcceptedFile>());
   });
 
+  test('accepts SVG as text, since it may hide secrets or scripts', () {
+    expect(decode('icon.svg', utf8.encode('<svg></svg>')), isA<AcceptedFile>());
+  });
+
   test('rejects bytes that are not valid UTF-8 as binary', () {
     final file = decode('data.txt', [0x66, 0xFF, 0xFE, 0x00]);
 

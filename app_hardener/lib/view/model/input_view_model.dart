@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../../domain/model/analysis_failure.dart';
 import '../../domain/model/analysis_input.dart';
 import '../../domain/model/input_limits.dart';
 import '../../domain/model/line.dart';
@@ -36,7 +37,7 @@ class InputViewModel extends ChangeNotifier {
   InputMode get mode => _mode;
 
   String _link = '';
-  Result<PullRequestRef> _linkResult = const ValidatePullRequestLink()('');
+  Result<PullRequestRef> _linkResult = const Failure(InvalidLink());
 
   String _snippet = '';
   String _snippetFileName = '';
@@ -109,7 +110,12 @@ class InputViewModel extends ChangeNotifier {
 
     try {
       final picked = await _repository.pickFiles();
-      _files = List.unmodifiable([..._files, ...picked]);
+      // Picking the same file again would duplicate its lines in FilesInput.
+      final selected = {for (final file in _files) _identity(file)};
+      _files = List.unmodifiable([
+        ..._files,
+        ...picked.where((file) => selected.add(_identity(file))),
+      ]);
     } on Object {
       _pickFailed = true;
     } finally {
@@ -117,6 +123,8 @@ class InputViewModel extends ChangeNotifier {
       _notify();
     }
   }
+
+  (String, int) _identity(UploadedFile file) => (file.name, file.sizeInBytes);
 
   void removeFileAt(int index) {
     _files = List.unmodifiable([..._files]..removeAt(index));
