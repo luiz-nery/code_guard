@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import 'di/dependencies.dart';
 import 'view/screens/input_screen.dart';
-import 'view/screens/provisional_result_screen.dart';
+import 'view/screens/analysis_result_screen.dart';
 
 void main() {
   runApp(const CodeGuardApp());
@@ -23,7 +23,10 @@ class CodeGuardApp extends StatelessWidget {
           dependencies: dependencies,
           onAnalyze: (input) => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => ProvisionalResultScreen(input: input),
+              builder: (_) => AnalysisResultScreen(
+                input: input,
+                dependencies: dependencies,
+              ),
             ),
           ),
         ),

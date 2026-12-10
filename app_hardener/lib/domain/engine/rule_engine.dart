@@ -17,6 +17,8 @@ class RuleEngine {
   final List<Rule> _rules;
   final RuleErrorCallback onRuleError;
 
+  List<Rule> get rules => List<Rule>.unmodifiable(_rules);
+
   List<Finding> analyze(List<Line> lines) {
     if (_rules.isEmpty || lines.isEmpty) {
       return <Finding>[];
