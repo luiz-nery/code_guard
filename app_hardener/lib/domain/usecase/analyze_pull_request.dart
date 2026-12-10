@@ -1,5 +1,6 @@
 import '../engine/rule_engine.dart';
 import '../engine/rules/r1_hardcoded_secret.dart';
+import '../engine/rules/r2_sql_concatenation.dart';
 import '../model/analysis_result.dart';
 import '../model/pull_request_ref.dart';
 import '../model/pull_request_result.dart';
@@ -22,6 +23,7 @@ class AnalyzePullRequest {
   static RuleEngine _defaultEngine() => RuleEngine(const <Rule>[
     HardcodedSecretRule(),
     GenericSecretAssignmentRule(),
+    SqlConcatenationRule(),
   ], onRuleError: (rule, line, error, stackTrace) {});
 
   Future<Result<PullRequestResult>> call(PullRequestRef ref) =>
