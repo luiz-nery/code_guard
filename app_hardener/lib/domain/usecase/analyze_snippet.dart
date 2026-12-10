@@ -15,21 +15,26 @@ class AnalyzeSnippet {
   final RuleEngine _engine;
   final AnalyzeLinesInBatches _batchAnalyzer;
 
-  static RuleEngine _defaultEngine() => RuleEngine(
-    const <Rule>[HardcodedSecretRule(), GenericSecretAssignmentRule()],
-    onRuleError: (rule, line, error, stackTrace) {},
-  );
+  static RuleEngine _defaultEngine() => RuleEngine(const <Rule>[
+    HardcodedSecretRule(),
+    GenericSecretAssignmentRule(),
+  ], onRuleError: (rule, line, error, stackTrace) {});
 
   Future<AnalysisResult> call(
     List<Line> lines, {
     AnalysisProgressCallback? onProgress,
   }) async {
-    final findings = await _batchAnalyzer(_engine, lines, onProgress: onProgress);
+    final findings = await _batchAnalyzer(
+      _engine,
+      lines,
+      onProgress: onProgress,
+    );
     final files = lines.map((line) => line.file).toSet().length;
     final fileName = lines.isEmpty ? 'trecho' : lines.first.file;
 
     return AnalysisResult(
-      sourceTitle: 'Trecho "$fileName", ${lines.length} linha${lines.length == 1 ? '' : 's'}',
+      sourceTitle:
+          'Trecho "$fileName", ${lines.length} linha${lines.length == 1 ? '' : 's'}',
       sourceUrl: null,
       findings: findings,
       analyzedFiles: files,

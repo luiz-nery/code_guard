@@ -11,7 +11,8 @@ import '../../domain/model/unanalyzed_file.dart';
 import '../../domain/repository/pull_request_repository.dart';
 
 class GitHubPullRequestRepository implements PullRequestRepository {
-  GitHubPullRequestRepository({http.Client? client}) : _client = client ?? http.Client();
+  GitHubPullRequestRepository({http.Client? client})
+    : _client = client ?? http.Client();
 
   final http.Client _client;
 
@@ -27,10 +28,13 @@ class GitHubPullRequestRepository implements PullRequestRepository {
           '${Uri.encodeComponent(ref.repo)}/pulls/${ref.number}/files'
           '?per_page=100&page=$page',
         );
-        final response = await _client.get(uri, headers: const {
-          'Accept': 'application/vnd.github+json',
-          'X-GitHub-Api-Version': '2022-11-28',
-        });
+        final response = await _client.get(
+          uri,
+          headers: const {
+            'Accept': 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28',
+          },
+        );
 
         if (response.statusCode == 404) {
           return const Failure<PullRequestData>(PullRequestNotFound());
@@ -58,11 +62,12 @@ class GitHubPullRequestRepository implements PullRequestRepository {
 
           final patch = item['patch'];
           if (patch is! String || patch.isEmpty) {
-            unanalysed.add(UnanalyzedFile(
-              name: name,
-              reason:
-                  'Arquivo binário, removido ou trecho não disponível no diff do GitHub.',
-            ));
+            unanalysed.add(
+              UnanalyzedFile(
+                name: name,
+                reason: 'Arquivo binário, removido ou trecho não disponível no diff do GitHub.',
+              ),
+            );
             continue;
           }
 
@@ -72,10 +77,12 @@ class GitHubPullRequestRepository implements PullRequestRepository {
         if (decoded.length < 100) break;
       }
 
-      return Success(PullRequestData(
-        lines: List<Line>.unmodifiable(lines),
-        unanalyzedFiles: List<UnanalyzedFile>.unmodifiable(unanalysed),
-      ));
+      return Success(
+        PullRequestData(
+          lines: List<Line>.unmodifiable(lines),
+          unanalyzedFiles: List<UnanalyzedFile>.unmodifiable(unanalysed),
+        ),
+      );
     } on Object {
       return const Failure<PullRequestData>(NoConnection());
     }

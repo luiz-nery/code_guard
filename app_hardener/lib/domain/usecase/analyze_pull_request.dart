@@ -19,10 +19,10 @@ class AnalyzePullRequest {
   final RuleEngine _engine;
   final AnalyzeLinesInBatches _batchAnalyzer;
 
-  static RuleEngine _defaultEngine() => RuleEngine(
-    const <Rule>[HardcodedSecretRule(), GenericSecretAssignmentRule()],
-    onRuleError: (rule, line, error, stackTrace) {},
-  );
+  static RuleEngine _defaultEngine() => RuleEngine(const <Rule>[
+    HardcodedSecretRule(),
+    GenericSecretAssignmentRule(),
+  ], onRuleError: (rule, line, error, stackTrace) {});
 
   Future<Result<AnalysisResult>> call(
     PullRequestRef ref, {
@@ -30,7 +30,8 @@ class AnalyzePullRequest {
   }) async {
     final fetched = await repository.fetchPullRequest(ref);
     return switch (fetched) {
-      Success(:final value) => Success(AnalysisResult(
+      Success(:final value) => Success(
+        AnalysisResult(
           sourceTitle: ref.toString(),
           sourceUrl:
               'https://github.com/${ref.owner}/${ref.repo}/pull/${ref.number}',
@@ -39,13 +40,11 @@ class AnalyzePullRequest {
             value.lines,
             onProgress: onProgress,
           ),
-          analyzedFiles: value.lines
-              .map((line) => line.file)
-              .toSet()
-              .length,
+          analyzedFiles: value.lines.map((line) => line.file).toSet().length,
           unanalyzedFiles: value.unanalyzedFiles,
           appliedRules: _engine.rules,
-        )),
+        ),
+      ),
       Failure(:final failure) => Failure<AnalysisResult>(failure),
     };
   }

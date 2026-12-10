@@ -85,9 +85,7 @@ class _AnalysisResultScreenState extends State<AnalysisResultScreen> {
               Text(state.stage, textAlign: TextAlign.center),
               if (state.total > 0) ...[
                 const SizedBox(height: 12),
-                LinearProgressIndicator(
-                  value: state.processed / state.total,
-                ),
+                LinearProgressIndicator(value: state.processed / state.total),
               ],
             ],
           ),
@@ -154,12 +152,16 @@ class _ResultBody extends StatelessWidget {
                     children: [
                       if (result.sourceUrl == null) ...[
                         if (result.sourceTitle.startsWith('Trecho '))
-                          Text('Trecho colado',
-                              style: Theme.of(context).textTheme.titleLarge),
-                        Text(result.sourceTitle,
-                            style: result.sourceTitle.startsWith('Trecho ')
-                                ? Theme.of(context).textTheme.bodyMedium
-                                : Theme.of(context).textTheme.titleLarge),
+                          Text(
+                            'Trecho colado',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        Text(
+                          result.sourceTitle,
+                          style: result.sourceTitle.startsWith('Trecho ')
+                              ? Theme.of(context).textTheme.bodyMedium
+                              : Theme.of(context).textTheme.titleLarge,
+                        ),
                       ] else
                         TextButton(
                           onPressed: () => launchUrl(
@@ -169,14 +171,22 @@ class _ResultBody extends StatelessWidget {
                           child: Text('PR ${result.sourceTitle}'),
                         ),
                       const SizedBox(height: 10),
-                      Wrap(spacing: 8, runSpacing: 8, children: [
-                        Chip(label: Text('Alta: ${counts[Severity.high]}')),
-                        Chip(label: Text('Média: ${counts[Severity.medium]}')),
-                        Chip(label: Text('Baixa: ${counts[Severity.low]}')),
-                      ]),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          Chip(label: Text('Alta: ${counts[Severity.high]}')),
+                          Chip(
+                            label: Text('Média: ${counts[Severity.medium]}'),
+                          ),
+                          Chip(label: Text('Baixa: ${counts[Severity.low]}')),
+                        ],
+                      ),
                       const SizedBox(height: 8),
                       Text('${result.analyzedFiles} arquivo(s) analisado(s)'),
-                      Text('${result.unanalyzedFiles.length} arquivo(s) não analisado(s)'),
+                      Text(
+                        '${result.unanalyzedFiles.length} arquivo(s) não analisado(s)',
+                      ),
                     ],
                   ),
                 ),
@@ -258,7 +268,8 @@ class _ErrorState extends StatelessWidget {
     final message = switch (failure) {
       InvalidLink() => 'O link do pull request é inválido.',
       PullRequestNotFound() => 'O pull request não foi encontrado.',
-      RateLimited() => 'O limite do GitHub foi atingido. Tente novamente mais tarde.',
+      RateLimited() =>
+        'O limite do GitHub foi atingido. Tente novamente mais tarde.',
       NoConnection() => 'Não foi possível conectar ao GitHub.',
       LimitExceeded() => 'O limite de entrada foi excedido.',
       UnexpectedFailure() => 'Ocorreu um erro inesperado durante a análise.',
@@ -274,7 +285,10 @@ class _ErrorState extends StatelessWidget {
             children: [
               Text(message, textAlign: TextAlign.center),
               const SizedBox(height: 16),
-              FilledButton(onPressed: onRetry, child: const Text('Tentar de novo')),
+              FilledButton(
+                onPressed: onRetry,
+                child: const Text('Tentar de novo'),
+              ),
               const SizedBox(height: 8),
               OutlinedButton(onPressed: onBack, child: const Text('Voltar')),
             ],

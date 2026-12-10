@@ -36,9 +36,8 @@ class FindingListItem extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 '${finding.file}:${finding.line}',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: Theme.of(context).colorScheme.primary),
               ),
               const SizedBox(height: 8),
               CodeBlock(text: finding.maskedSnippet),

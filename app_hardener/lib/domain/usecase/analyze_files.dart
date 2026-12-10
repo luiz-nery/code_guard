@@ -16,21 +16,26 @@ class AnalyzeFiles {
   final RuleEngine _engine;
   final AnalyzeLinesInBatches _batchAnalyzer;
 
-  static RuleEngine _defaultEngine() => RuleEngine(
-    const <Rule>[HardcodedSecretRule(), GenericSecretAssignmentRule()],
-    onRuleError: (rule, line, error, stackTrace) {},
-  );
+  static RuleEngine _defaultEngine() => RuleEngine(const <Rule>[
+    HardcodedSecretRule(),
+    GenericSecretAssignmentRule(),
+  ], onRuleError: (rule, line, error, stackTrace) {});
 
   Future<AnalysisResult> call(
     List<Line> lines, {
     AnalysisProgressCallback? onProgress,
     List<UnanalyzedFile> unanalyzedFiles = const <UnanalyzedFile>[],
   }) async {
-    final findings = await _batchAnalyzer(_engine, lines, onProgress: onProgress);
+    final findings = await _batchAnalyzer(
+      _engine,
+      lines,
+      onProgress: onProgress,
+    );
     final files = lines.map((line) => line.file).toSet().length;
 
     return AnalysisResult(
-      sourceTitle: '$files arquivo${files == 1 ? '' : 's'} enviado${files == 1 ? '' : 's'}',
+      sourceTitle:
+          '$files arquivo${files == 1 ? '' : 's'} enviado${files == 1 ? '' : 's'}',
       sourceUrl: null,
       findings: findings,
       analyzedFiles: files,

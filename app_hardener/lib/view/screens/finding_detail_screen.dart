@@ -23,26 +23,38 @@ class FindingDetailScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Text(finding.rule.title,
-                    style: Theme.of(context).textTheme.headlineSmall),
+                Text(
+                  finding.rule.title,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
                 const SizedBox(height: 8),
-                Wrap(spacing: 8, runSpacing: 8, children: [
-                  SeverityBadge(severity: finding.rule.severity),
-                  Chip(label: Text('Regra ${finding.rule.id}')),
-                ]),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    SeverityBadge(severity: finding.rule.severity),
+                    Chip(label: Text('Regra ${finding.rule.id}')),
+                  ],
+                ),
                 const SizedBox(height: 12),
-                Text('${finding.file}:${finding.line}',
-                    style: Theme.of(context).textTheme.titleSmall),
+                Text(
+                  '${finding.file}:${finding.line}',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
                 const SizedBox(height: 12),
                 CodeBlock(text: finding.maskedSnippet),
                 const SizedBox(height: 20),
-                Text('Descrição',
-                    style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'Descrição',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: 6),
                 Text(finding.rule.description),
                 const SizedBox(height: 16),
-                Text('Recomendação',
-                    style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'Recomendação',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: 6),
                 Text(finding.rule.recommendation),
                 const SizedBox(height: 16),
@@ -51,7 +63,8 @@ class FindingDetailScreen extends StatelessWidget {
                   TextButton(
                     onPressed: () => launchUrl(
                       Uri.parse(
-                          'https://cwe.mitre.org/data/definitions/$cweNumber.html'),
+                        'https://cwe.mitre.org/data/definitions/$cweNumber.html',
+                      ),
                       mode: LaunchMode.externalApplication,
                     ),
                     child: Text('${finding.rule.cwe} — abrir no MITRE'),

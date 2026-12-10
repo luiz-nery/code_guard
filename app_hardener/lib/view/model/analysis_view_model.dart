@@ -75,9 +75,7 @@ class AnalysisViewModel extends ChangeNotifier {
     _notify();
   }
 
-  Future<void> _analyzeLocal(
-    Future<AnalysisResult> Function() action,
-  ) async {
+  Future<void> _analyzeLocal(Future<AnalysisResult> Function() action) async {
     _state = const AnalysisLoading(stage: 'Analisando linhas...');
     _notify();
     try {

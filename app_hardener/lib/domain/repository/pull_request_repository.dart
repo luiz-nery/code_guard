@@ -1,4 +1,3 @@
-import '../model/analysis_failure.dart';
 import '../model/pull_request_data.dart';
 import '../model/pull_request_ref.dart';
 import '../model/result.dart';
