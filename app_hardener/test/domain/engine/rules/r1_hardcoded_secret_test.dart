@@ -12,8 +12,6 @@ const _awsExampleKey = 'AKIAIOSFODNN7EXAMPLE';
 // share CPU, so the test allows extra headroom to avoid flaky failures.
 const _reDosBudget = Duration(milliseconds: 500);
 
-/// Builds a fake token body of [length] alphanumeric characters.
-///
 /// Tokens are generated at runtime instead of written as literals so that
 /// GitHub secret scanning does not flag this file.
 String fakeBody(int length) {

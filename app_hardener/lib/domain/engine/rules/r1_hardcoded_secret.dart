@@ -22,20 +22,14 @@ const _recommendation =
 // characters after the prefix. Dart regexes run on the JavaScript engine in
 // the browser, which also backtracks.
 final List<RegExp> _knownSecretPatterns = <RegExp>[
-  // AWS access key id.
   RegExp(r'(?<![0-9A-Za-z])AKIA[0-9A-Z]{16}(?![0-9A-Za-z])'),
-  // GitHub classic tokens (personal, OAuth, server-to-server, user-to-server).
+  // p, o, s, u: personal, OAuth, server-to-server and user-to-server tokens.
   RegExp(r'(?<![0-9A-Za-z_])gh[posu]_[0-9A-Za-z]{36}(?![0-9A-Za-z])'),
-  // GitHub fine-grained personal access token.
   RegExp(r'(?<![0-9A-Za-z_])github_pat_[0-9A-Za-z_]{22,}'),
-  // Stripe live secret key.
   RegExp(r'(?<![0-9A-Za-z_])sk_live_[0-9A-Za-z]{24,}'),
-  // Google API key.
   RegExp(r'(?<![0-9A-Za-z_-])AIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])'),
 ];
 
-// A name that suggests a credential, an assignment operator (`=`, `:`, `:=`,
-// `=>`) and a quoted literal with no spaces and at least 12 characters.
 // Group 1 is the opening quote, so `\1` requires the same closing quote;
 // group 2 is the value.
 final RegExp _genericAssignmentPattern = RegExp(
