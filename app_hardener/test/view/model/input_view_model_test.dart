@@ -2,22 +2,30 @@ import 'dart:async';
 
 import 'package:app_hardener/domain/model/analysis_input.dart';
 import 'package:app_hardener/domain/model/input_limits.dart';
+import 'package:app_hardener/domain/model/line.dart';
 import 'package:app_hardener/domain/model/pull_request_ref.dart';
+import 'package:app_hardener/domain/model/pull_request_result.dart';
+import 'package:app_hardener/domain/model/result.dart';
+import 'package:app_hardener/domain/model/analysis_failure.dart';
 import 'package:app_hardener/domain/model/uploaded_file.dart';
 import 'package:app_hardener/domain/usecase/pick_uploaded_files.dart';
 import 'package:app_hardener/view/model/input_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fakes/fake_uploaded_file_repository.dart';
+import '../../fakes/fake_pull_request_repository.dart';
 
 void main() {
   late FakeUploadedFileRepository repository;
+  late FakePullRequestRepository pullRepository;
   late InputViewModel viewModel;
 
   setUp(() {
     repository = FakeUploadedFileRepository();
+    pullRepository = FakePullRequestRepository();
     viewModel = InputViewModel(
       pickUploadedFiles: PickUploadedFiles(repository),
+      pullRequestRepository: pullRepository,
     );
   });
 
@@ -35,15 +43,59 @@ void main() {
       expect(viewModel.canAnalyze, isFalse);
     });
 
-    test('valid link: builds a PullRequestInput', () {
+    test('valid link: fetches the PR and builds PullRequestInput', () async {
+      pullRepository.result = const Success(
+        PullRequestResult(
+          lines: <Line>[
+            Line(file: 'lib/main.dart', number: 7, text: '+secret'),
+          ],
+          unanalyzedFiles: <UnanalyzedFile>[
+            UnanalyzedFile(
+              filename: 'pubspec.lock',
+              reason: 'Lockfile não é analisado.',
+            ),
+          ],
+        ),
+      );
       viewModel.updateLink('github.com/flutter/flutter/pull/123');
 
-      final input = viewModel.buildInput();
+      final input = await viewModel.analyze();
       expect(input, isA<PullRequestInput>());
+      final pullInput = input as PullRequestInput;
       expect(
-        (input as PullRequestInput).ref,
+        pullRepository.requestedRef,
         const PullRequestRef(owner: 'flutter', repo: 'flutter', number: 123),
       );
+      expect(pullInput.ref, pullRepository.requestedRef);
+      expect(pullInput.lines.single.text, '+secret');
+      expect(pullInput.unanalyzedFiles.single.filename, 'pubspec.lock');
+    });
+
+    test('failure is propagated and analysis does not complete', () async {
+      pullRepository.result = const Failure(PullRequestNotFound());
+      viewModel.updateLink('github.com/flutter/flutter/pull/123');
+
+      expect(await viewModel.analyze(), isNull);
+      expect(viewModel.pullRequestFailure, isA<PullRequestNotFound>());
+    });
+
+    test('analysis remains pending until the repository responds', () async {
+      pullRepository.pending = Completer<Result<PullRequestResult>>();
+      viewModel.updateLink('github.com/flutter/flutter/pull/123');
+
+      final future = viewModel.analyze();
+      expect(viewModel.isAnalyzing, isTrue);
+
+      pullRepository.pending!.complete(
+        const Success(
+          PullRequestResult(
+            lines: <Line>[Line(file: 'a.dart', number: 1, text: 'x')],
+            unanalyzedFiles: [],
+          ),
+        ),
+      );
+      expect(await future, isA<PullRequestInput>());
+      expect(viewModel.isAnalyzing, isFalse);
     });
   });
 

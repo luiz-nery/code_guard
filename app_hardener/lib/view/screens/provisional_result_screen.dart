@@ -10,7 +10,8 @@ class ProvisionalResultScreen extends StatelessWidget {
   final AnalysisInput input;
 
   static String describe(AnalysisInput input) => switch (input) {
-    PullRequestInput(:final ref) => 'PR $ref',
+    PullRequestInput(:final ref, :final lines) =>
+      'PR $ref, ${_plural(lines.length, 'linha adicionada', 'linhas adicionadas')}',
     SnippetInput(:final lines) =>
       'Trecho "${lines.isEmpty ? '' : lines.first.file}", '
           '${_plural(lines.length, 'linha', 'linhas')}',

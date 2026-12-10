@@ -9,6 +9,8 @@ import '../../domain/model/line.dart';
 import '../../domain/model/pull_request_ref.dart';
 import '../../domain/model/result.dart';
 import '../../domain/model/uploaded_file.dart';
+import '../../domain/repository/pull_request_repository.dart';
+import '../../domain/usecase/analyze_pull_request.dart';
 import '../../domain/usecase/pick_uploaded_files.dart';
 import '../../domain/usecase/split_into_lines.dart';
 import '../../domain/usecase/validate_pull_request_link.dart';
@@ -21,15 +23,20 @@ class InputViewModel extends ChangeNotifier {
     ValidatePullRequestLink validatePullRequestLink =
         const ValidatePullRequestLink(),
     SplitIntoLines splitIntoLines = const SplitIntoLines(),
+    PullRequestRepository? pullRequestRepository,
   }) : _pickFiles = pickUploadedFiles,
        _validate = validatePullRequestLink,
-       _split = splitIntoLines;
+       _split = splitIntoLines,
+       _analyzePullRequest = pullRequestRepository == null
+           ? null
+           : AnalyzePullRequest(pullRequestRepository);
 
   static const String defaultSnippetFileName = 'trecho';
 
   final PickUploadedFiles _pickFiles;
   final ValidatePullRequestLink _validate;
   final SplitIntoLines _split;
+  final AnalyzePullRequest? _analyzePullRequest;
 
   bool _disposed = false;
 
@@ -46,6 +53,8 @@ class InputViewModel extends ChangeNotifier {
   List<UploadedFile> _files = const [];
   bool _isPicking = false;
   bool _pickFailed = false;
+  bool _isAnalyzing = false;
+  AnalysisFailure? _pullRequestFailure;
 
   PullRequestRef? get pullRequestRef => switch (_linkResult) {
     Success(:final value) => value,
@@ -64,6 +73,8 @@ class InputViewModel extends ChangeNotifier {
   List<UploadedFile> get files => _files;
   bool get isPicking => _isPicking;
   bool get pickFailed => _pickFailed;
+  bool get isAnalyzing => _isAnalyzing;
+  AnalysisFailure? get pullRequestFailure => _pullRequestFailure;
 
   Iterable<AcceptedFile> get _acceptedFiles => _files.whereType<AcceptedFile>();
   int get acceptedFileCount => _acceptedFiles.length;
@@ -135,7 +146,7 @@ class InputViewModel extends ChangeNotifier {
   AnalysisInput? buildInput() {
     if (!canAnalyze) return null;
     return switch (_mode) {
-      InputMode.pullRequest => PullRequestInput(pullRequestRef!),
+      InputMode.pullRequest => null,
       InputMode.snippet => SnippetInput(
         _split(file: snippetFileName, content: _snippet),
       ),
@@ -146,6 +157,36 @@ class InputViewModel extends ChangeNotifier {
         ]),
       ),
     };
+  }
+
+  Future<AnalysisInput?> analyze() async {
+    if (!canAnalyze || _isAnalyzing) return null;
+
+    if (_mode != InputMode.pullRequest) return buildInput();
+    final ref = pullRequestRef;
+    final analyze = _analyzePullRequest;
+    if (ref == null || analyze == null) return null;
+
+    _isAnalyzing = true;
+    _pullRequestFailure = null;
+    _notify();
+    try {
+      final result = await analyze(ref);
+      switch (result) {
+        case Success(:final value):
+          return PullRequestInput(
+            ref,
+            lines: value.lines,
+            unanalyzedFiles: value.unanalyzedFiles,
+          );
+        case Failure(:final failure):
+          _pullRequestFailure = failure;
+          return null;
+      }
+    } finally {
+      _isAnalyzing = false;
+      _notify();
+    }
   }
 
   // pickFiles awaits the browser dialog; the screen may be gone by the time it

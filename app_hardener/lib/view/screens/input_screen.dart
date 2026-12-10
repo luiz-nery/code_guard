@@ -36,6 +36,7 @@ class _InputScreenState extends State<InputScreen> {
       pickUploadedFiles: widget.dependencies.pickUploadedFiles,
       validatePullRequestLink: widget.dependencies.validatePullRequestLink,
       splitIntoLines: widget.dependencies.splitIntoLines,
+      pullRequestRepository: widget.dependencies.pullRequestRepository,
     );
   }
 
@@ -48,8 +49,8 @@ class _InputScreenState extends State<InputScreen> {
     super.dispose();
   }
 
-  void _analyze() {
-    final input = _viewModel.buildInput();
+  Future<void> _analyze() async {
+    final input = await _viewModel.analyze();
     if (input != null) widget.onAnalyze(input);
   }
 
@@ -93,7 +94,9 @@ class _InputScreenState extends State<InputScreen> {
                   },
                   const SizedBox(height: 24),
                   FilledButton.icon(
-                    onPressed: _viewModel.canAnalyze ? _analyze : null,
+                    onPressed: _viewModel.canAnalyze && !_viewModel.isAnalyzing
+                        ? _analyze
+                        : null,
                     icon: const Icon(Icons.search),
                     label: const Text('Analisar'),
                   ),
@@ -148,21 +151,34 @@ class _PullRequestForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      key: const Key('link-field'),
-      controller: controller,
-      onChanged: viewModel.updateLink,
-      keyboardType: TextInputType.url,
-      autocorrect: false,
-      decoration: InputDecoration(
-        labelText: 'Link do Pull Request',
-        hintText: 'https://github.com/dono/repo/pull/123',
-        helperText: 'Somente PRs públicos do GitHub.',
-        errorText: viewModel.showLinkError
-            ? 'Link inválido. Use https://github.com/dono/repo/pull/número'
-            : null,
-        border: const OutlineInputBorder(),
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          key: const Key('link-field'),
+          controller: controller,
+          onChanged: viewModel.updateLink,
+          keyboardType: TextInputType.url,
+          autocorrect: false,
+          decoration: InputDecoration(
+            labelText: 'Link do Pull Request',
+            hintText: 'https://github.com/dono/repo/pull/123',
+            helperText: 'Somente PRs públicos do GitHub.',
+            errorText: viewModel.showLinkError
+                ? 'Link inválido. Use https://github.com/dono/repo/pull/número'
+                : null,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        if (viewModel.pullRequestFailure case final failure?)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              failure.message,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
+      ],
     );
   }
 }
