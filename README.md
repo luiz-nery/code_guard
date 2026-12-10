@@ -165,8 +165,9 @@ flowchart LR
   navegador.
 - **`data` implementa os contratos do `domain`.** Os use cases dependem da interface do
   repositório, não da API do GitHub. Nos testes, a implementação é trocada por uma falsa.
-- **`view` só conversa com use cases.** A tela não sabe se as linhas vieram do GitHub, do trecho
-  colado ou dos arquivos enviados.
+- **`view` só conversa com o `domain`:** use cases ou interfaces de repositório. Nunca importa nada
+  de `data`; quem liga as implementações é o `di/`. Use case só existe quando tem regra própria: não
+  criamos use case que apenas repassa a chamada ao repositório.
 
 ### Uma análise passando pelas camadas
 
