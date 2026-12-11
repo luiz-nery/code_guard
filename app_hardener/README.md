@@ -1,4 +1,4 @@
-# app_hardener
+# code_guard
 
 A new Flutter project.
 
