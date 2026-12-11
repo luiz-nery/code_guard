@@ -6,8 +6,6 @@ padrões inseguros e mostra cada achado com descrição, categoria de risco e re
 
 Projeto Integrador do módulo **Segurança Aplicada e Privacidade**, Trilha 2 (CodeGuard).
 
-> O repositório se chama `app_hardener` por motivos históricos; o projeto é o **CodeGuard**.
-
 ## Problema
 
 Nem toda equipe tem análise estática madura ou revisão de código seguro consistente. Falhas simples,
@@ -224,10 +222,10 @@ seguintes usam o cache. Para parar, use `Ctrl+C` ou `docker compose down`.
 ## Como rodar
 
 Pré-requisito: Flutter instalado, numa versão compatível com o SDK definido em
-`app_hardener/pubspec.yaml`.
+`code_guard/pubspec.yaml`.
 
 ```bash
-cd app_hardener
+cd code_guard
 flutter pub get
 flutter run -d chrome   # abre a aplicação no Chrome
 flutter test           # testes
@@ -243,4 +241,4 @@ flutter test           # testes
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/), em inglês
   (ex.: `feat(engine): add hardcoded secret rule`, `fix(github): handle rate limit response`).
 
-O trabalho planejado está nas [issues](https://github.com/luiz-nery/app_hardener/issues).
+O trabalho planejado está nas [issues](https://github.com/luiz-nery/code_guard/issues).
