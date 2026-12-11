@@ -208,6 +208,19 @@ O motor foi feito para crescer: cada regra nova é uma classe com seus testes, s
   SQL e a variável que se junta a ele estão na mesma linha.
 - Servidor próprio ou integração com pipelines de terceiros.
 
+## Como rodar com Docker
+
+Pré-requisito: Docker com Docker Compose. Não é preciso instalar o Flutter.
+
+Na raiz do repositório:
+
+```bash
+docker compose up --build
+```
+
+Depois abra http://localhost:8080. O primeiro build baixa o Flutter e leva alguns minutos; os
+seguintes usam o cache. Para parar, use `Ctrl+C` ou `docker compose down`.
+
 ## Como rodar
 
 Pré-requisito: Flutter instalado, numa versão compatível com o SDK definido em

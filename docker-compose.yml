@@ -1,0 +1,6 @@
+services:
+  codeguard:
+    build: ./app_hardener
+    image: codeguard-web
+    ports:
+      - "8080:80"
