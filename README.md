@@ -204,6 +204,8 @@ O motor foi feito para crescer: cada regra nova é uma classe com seus testes, s
 
 - PRs privados (exigiriam token do usuário).
 - SAST completo ou parsing robusto de várias linguagens.
+- Consultas quebradas em várias linhas: a análise é por linha, então a R2 só dispara quando o texto
+  SQL e a variável que se junta a ele estão na mesma linha.
 - Servidor próprio ou integração com pipelines de terceiros.
 
 ## Como rodar
